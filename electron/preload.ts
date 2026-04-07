@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("retoolApi", {
   pickFiles: () => ipcRenderer.invoke("pick-files"),
+  pickCloneList: () => ipcRenderer.invoke("pick-clonelist"),
   pickFolder: (recursive: boolean) => ipcRenderer.invoke("pick-folder", recursive),
   pickOutputFolder: () => ipcRenderer.invoke("pick-output-folder"),
   runPipeline: (payload: unknown) => ipcRenderer.invoke("run-pipeline", payload),

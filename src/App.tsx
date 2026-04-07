@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import "./App.css";
+import type { MatchMode } from "./core/types";
 
 type PipelineResult = {
   processedFiles: string[];
@@ -13,6 +14,18 @@ function App() {
   const [outputFolder, setOutputFolder] = useState("");
   const [includeContains, setIncludeContains] = useState("");
   const [excludeContains, setExcludeContains] = useState("");
+  const [postFilters, setPostFilters] = useState("");
+  const [matchMode, setMatchMode] = useState<MatchMode>("contains");
+  const [enable1g1r, setEnable1g1r] = useState(true);
+  const [regionOrder, setRegionOrder] = useState("USA,Europe,Japan,World,Asia");
+  const [languageOrder, setLanguageOrder] = useState(
+    "English,Japanese,French,German,Spanish,Italian"
+  );
+  const [cloneListPath, setCloneListPath] = useState("");
+  const [globalInclude, setGlobalInclude] = useState("");
+  const [globalExclude, setGlobalExclude] = useState("");
+  const [systemInclude, setSystemInclude] = useState("");
+  const [systemExclude, setSystemExclude] = useState("");
   const [result, setResult] = useState<PipelineResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -36,6 +49,11 @@ function App() {
     if (folder) setOutputFolder(folder);
   }
 
+  async function chooseCloneList() {
+    const file = await window.retoolApi.pickCloneList();
+    if (file) setCloneListPath(file);
+  }
+
   async function runPipeline() {
     if (!canRun || busy) return;
     setBusy(true);
@@ -45,8 +63,55 @@ function App() {
         inputFiles,
         outputFolder,
         options: {
-          includeContains: includeContains.split(",").map((v) => v.trim()).filter(Boolean),
-          excludeContains: excludeContains.split(",").map((v) => v.trim()).filter(Boolean),
+          includes: includeContains
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          excludes: excludeContains
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          postFilters: postFilters
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+        },
+        selection: {
+          enable1g1r,
+          regionOrder: regionOrder.split(",").map((v) => v.trim()).filter(Boolean),
+          languageOrder: languageOrder.split(",").map((v) => v.trim()).filter(Boolean),
+          cloneListPath: cloneListPath || undefined,
+        },
+        overrides: {
+          globalIncludes: globalInclude
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          globalExcludes: globalExclude
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          systemIncludes: systemInclude
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          systemExcludes: systemExclude
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          systemPostFilters: postFilters
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .map((value) => ({ value, mode: matchMode })),
+          globalPostFilters: [],
         },
       })) as PipelineResult;
       setResult(response);
@@ -112,6 +177,10 @@ function App() {
           <button onClick={chooseOutputFolder}>Choose output folder</button>
           <span>{outputFolder || "No output folder selected"}</span>
         </div>
+        <div className="row">
+          <button onClick={chooseCloneList}>Choose clone list</button>
+          <span>{cloneListPath || "No clone list selected"}</span>
+        </div>
         <label>
           Include (comma separated)
           <input value={includeContains} onChange={(e) => setIncludeContains(e.target.value)} />
@@ -119,6 +188,50 @@ function App() {
         <label>
           Exclude (comma separated)
           <input value={excludeContains} onChange={(e) => setExcludeContains(e.target.value)} />
+        </label>
+        <label>
+          Post filters (comma separated)
+          <input value={postFilters} onChange={(e) => setPostFilters(e.target.value)} />
+        </label>
+        <label>
+          Match mode
+          <select value={matchMode} onChange={(e) => setMatchMode(e.target.value as MatchMode)}>
+            <option value="contains">contains</option>
+            <option value="full">full</option>
+            <option value="regex">regex</option>
+          </select>
+        </label>
+        <label>
+          1G1R parent selection
+          <input
+            type="checkbox"
+            checked={enable1g1r}
+            onChange={(e) => setEnable1g1r(e.target.checked)}
+          />
+        </label>
+        <label>
+          Region order (comma separated)
+          <input value={regionOrder} onChange={(e) => setRegionOrder(e.target.value)} />
+        </label>
+        <label>
+          Language order (comma separated)
+          <input value={languageOrder} onChange={(e) => setLanguageOrder(e.target.value)} />
+        </label>
+        <label>
+          Global include rules (comma separated)
+          <input value={globalInclude} onChange={(e) => setGlobalInclude(e.target.value)} />
+        </label>
+        <label>
+          Global exclude rules (comma separated)
+          <input value={globalExclude} onChange={(e) => setGlobalExclude(e.target.value)} />
+        </label>
+        <label>
+          System include rules (comma separated)
+          <input value={systemInclude} onChange={(e) => setSystemInclude(e.target.value)} />
+        </label>
+        <label>
+          System exclude rules (comma separated)
+          <input value={systemExclude} onChange={(e) => setSystemExclude(e.target.value)} />
         </label>
       </section>
 

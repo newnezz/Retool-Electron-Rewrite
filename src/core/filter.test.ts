@@ -5,12 +5,33 @@ describe("filterNodes", () => {
   it("applies include and exclude contains filters", () => {
     const { kept, removed } = filterNodes(
       [
-        { fullName: "Alpha Game (USA)", description: "", categories: [], roms: [] },
-        { fullName: "Beta Game (Japan)", description: "", categories: [], roms: [] },
+        {
+          fullName: "Alpha Game (USA)",
+          description: "",
+          categories: [],
+          roms: [],
+          tags: [],
+          regions: ["USA"],
+          languages: ["English"],
+          shortName: "alpha game",
+          groupName: "alpha game",
+        },
+        {
+          fullName: "Beta Game (Japan)",
+          description: "",
+          categories: [],
+          roms: [],
+          tags: [],
+          regions: ["Japan"],
+          languages: ["Japanese"],
+          shortName: "beta game",
+          groupName: "beta game",
+        },
       ],
       {
-        includeContains: ["game"],
-        excludeContains: ["beta"],
+        includes: [{ value: "game", mode: "contains" }],
+        excludes: [{ value: "beta", mode: "contains" }],
+        postFilters: [],
       }
     );
     expect(kept).toHaveLength(1);

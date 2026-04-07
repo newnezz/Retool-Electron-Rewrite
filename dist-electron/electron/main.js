@@ -34,6 +34,13 @@ app.whenReady().then(() => {
         });
         return result.canceled ? [] : result.filePaths;
     });
+    ipcMain.handle("pick-clonelist", async () => {
+        const result = await dialog.showOpenDialog({
+            properties: ["openFile"],
+            filters: [{ name: "Clone list", extensions: ["json"] }],
+        });
+        return result.canceled ? "" : result.filePaths[0];
+    });
     ipcMain.handle("pick-folder", async (_evt, recursive) => {
         const result = await dialog.showOpenDialog({
             properties: ["openDirectory"],

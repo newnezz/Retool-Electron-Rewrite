@@ -22,6 +22,8 @@ describe("parseDatFile", () => {
     expect(parsed.format).toBe("logiqx");
     expect(parsed.systemName).toContain("Sony - PlayStation");
     expect(parsed.nodes[0]?.fullName).toBe("Game One (USA)");
+    expect(parsed.nodes[0]?.regions).toContain("USA");
+    expect(parsed.nodes[0]?.shortName).toBe("game one");
   });
 
   it("detects CLRMAMEPro DAT", () => {

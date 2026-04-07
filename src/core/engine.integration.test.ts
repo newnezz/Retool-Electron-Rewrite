@@ -14,7 +14,8 @@ describe("runRetoolPipeline integration", () => {
     const result = await runRetoolPipeline({
       inputFiles: [sourceDat],
       outputFolder: output,
-      options: { includeContains: [], excludeContains: [] },
+      options: { includes: [], excludes: [], postFilters: [] },
+      selection: { enable1g1r: true, regionOrder: [], languageOrder: [], cloneListPath: undefined },
     });
 
     expect(result.processedFiles).toHaveLength(1);

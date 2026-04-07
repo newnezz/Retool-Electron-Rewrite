@@ -14,6 +14,12 @@ export interface DatNode {
   description: string;
   categories: string[];
   roms: DatRom[];
+  tags: string[];
+  regions: string[];
+  languages: string[];
+  shortName: string;
+  groupName: string;
+  cloneOf?: string;
 }
 
 export interface ParsedDat {
@@ -23,15 +29,41 @@ export interface ParsedDat {
   nodes: DatNode[];
 }
 
+export type MatchMode = "contains" | "full" | "regex";
+
+export interface MatchRule {
+  value: string;
+  mode: MatchMode;
+}
+
 export interface FilterOptions {
-  includeContains: string[];
-  excludeContains: string[];
+  includes: MatchRule[];
+  excludes: MatchRule[];
+  postFilters: MatchRule[];
+}
+
+export interface SelectionOptions {
+  enable1g1r: boolean;
+  regionOrder: string[];
+  languageOrder: string[];
+  cloneListPath?: string;
+}
+
+export interface OverrideOptions {
+  globalIncludes: MatchRule[];
+  globalExcludes: MatchRule[];
+  systemIncludes: MatchRule[];
+  systemExcludes: MatchRule[];
+  systemPostFilters: MatchRule[];
+  globalPostFilters: MatchRule[];
 }
 
 export interface PipelineInput {
   inputFiles: string[];
   outputFolder: string;
   options: FilterOptions;
+  selection: SelectionOptions;
+  overrides?: OverrideOptions;
 }
 
 export interface PipelineOutput {

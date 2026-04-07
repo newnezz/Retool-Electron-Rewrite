@@ -15,6 +15,71 @@ function asArray<T>(value: T | T[] | undefined): T[] {
   return Array.isArray(value) ? value : [value];
 }
 
+const knownRegions = [
+  "World",
+  "USA",
+  "Europe",
+  "Japan",
+  "Asia",
+  "Australia",
+  "Germany",
+  "France",
+  "Italy",
+  "Spain",
+  "Portugal",
+  "Korea",
+  "China",
+  "Taiwan",
+  "Hong Kong",
+  "Scandinavia",
+];
+
+const langMap: Record<string, string> = {
+  En: "English",
+  Ja: "Japanese",
+  Fr: "French",
+  De: "German",
+  Es: "Spanish",
+  It: "Italian",
+  Pt: "Portuguese",
+  Ko: "Korean",
+  Zh: "Chinese",
+};
+
+function getTags(name: string): string[] {
+  return Array.from(name.matchAll(/\(([^)]+)\)|\[([^\]]+)\]/g))
+    .map((m) => m[1] ?? m[2] ?? "")
+    .filter(Boolean);
+}
+
+function getRegions(tags: string[]): string[] {
+  const joined = tags.join(",");
+  return knownRegions.filter((r) => joined.includes(r));
+}
+
+function getLanguages(tags: string[]): string[] {
+  const langs = new Set<string>();
+  for (const tag of tags) {
+    for (const part of tag.split(/[,+]/)) {
+      const token = part.trim() as keyof typeof langMap;
+      if (langMap[token]) langs.add(langMap[token]);
+    }
+  }
+  return Array.from(langs);
+}
+
+function stripTags(name: string): string {
+  return name.replace(/\s*(\([^)]+\)|\[[^\]]+\])\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function normalizeDiscName(baseName: string): string {
+  return baseName
+    .replace(/\bDisc\b/gi, "disc")
+    .replace(/\bDisk\b/gi, "disc")
+    .toLowerCase()
+    .trim();
+}
+
 function parseLogiqx(content: string, sourcePath: string): ParsedDat {
   const parsed = xmlParser.parse(content);
   const datafile = parsed?.datafile ?? {};
@@ -28,6 +93,11 @@ function parseLogiqx(content: string, sourcePath: string): ParsedDat {
       fullName: String(entry.name ?? ""),
       description: String(entry.description ?? entry.name ?? ""),
       categories: categoryNodes.map((v) => String(v)),
+      tags: getTags(String(entry.name ?? "")),
+      regions: getRegions(getTags(String(entry.name ?? ""))),
+      languages: getLanguages(getTags(String(entry.name ?? ""))),
+      shortName: normalizeDiscName(stripTags(String(entry.name ?? ""))),
+      groupName: stripTags(String(entry.name ?? "")).toLowerCase(),
       roms: romNodes.map((rom) => ({
         name: String((rom as Record<string, unknown>).name ?? ""),
         size: (rom as Record<string, string>).size,

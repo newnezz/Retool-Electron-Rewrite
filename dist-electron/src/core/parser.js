@@ -11,6 +11,65 @@ function asArray(value) {
         return [];
     return Array.isArray(value) ? value : [value];
 }
+const knownRegions = [
+    "World",
+    "USA",
+    "Europe",
+    "Japan",
+    "Asia",
+    "Australia",
+    "Germany",
+    "France",
+    "Italy",
+    "Spain",
+    "Portugal",
+    "Korea",
+    "China",
+    "Taiwan",
+    "Hong Kong",
+    "Scandinavia",
+];
+const langMap = {
+    En: "English",
+    Ja: "Japanese",
+    Fr: "French",
+    De: "German",
+    Es: "Spanish",
+    It: "Italian",
+    Pt: "Portuguese",
+    Ko: "Korean",
+    Zh: "Chinese",
+};
+function getTags(name) {
+    return Array.from(name.matchAll(/\(([^)]+)\)|\[([^\]]+)\]/g))
+        .map((m) => m[1] ?? m[2] ?? "")
+        .filter(Boolean);
+}
+function getRegions(tags) {
+    const joined = tags.join(",");
+    return knownRegions.filter((r) => joined.includes(r));
+}
+function getLanguages(tags) {
+    const langs = new Set();
+    for (const tag of tags) {
+        for (const part of tag.split(/[,+]/)) {
+            const token = part.trim();
+            if (langMap[token])
+                langs.add(langMap[token]);
+        }
+    }
+    return Array.from(langs);
+}
+function stripTags(name) {
+    return name.replace(/\s*(\([^)]+\)|\[[^\]]+\])\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+function normalizeDiscName(baseName) {
+    return baseName
+        .replace(/\bDisc\b/gi, "disc")
+        .replace(/\bDisk\b/gi, "disc")
+        .toLowerCase()
+        .trim();
+}
 function parseLogiqx(content, sourcePath) {
     const parsed = xmlParser.parse(content);
     const datafile = parsed?.datafile ?? {};
@@ -23,6 +82,11 @@ function parseLogiqx(content, sourcePath) {
             fullName: String(entry.name ?? ""),
             description: String(entry.description ?? entry.name ?? ""),
             categories: categoryNodes.map((v) => String(v)),
+            tags: getTags(String(entry.name ?? "")),
+            regions: getRegions(getTags(String(entry.name ?? ""))),
+            languages: getLanguages(getTags(String(entry.name ?? ""))),
+            shortName: normalizeDiscName(stripTags(String(entry.name ?? ""))),
+            groupName: stripTags(String(entry.name ?? "")).toLowerCase(),
             roms: romNodes.map((rom) => ({
                 name: String(rom.name ?? ""),
                 size: rom.size,

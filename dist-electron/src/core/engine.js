@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
+import { applyCloneList } from "./cloneList.js";
 import { filterNodes } from "./filter.js";
 import { outputPath, writeFilteredDat } from "./output.js";
+import { applyOverrides } from "./overrides.js";
 import { parseDatFile } from "./parser.js";
+import { apply1g1r } from "./select.js";
 export async function runRetoolPipeline(payload) {
     fs.mkdirSync(payload.outputFolder, { recursive: true });
     let keptTitles = 0;
@@ -11,11 +14,14 @@ export async function runRetoolPipeline(payload) {
     const outputFiles = [];
     for (const file of payload.inputFiles) {
         const parsed = parseDatFile(file);
-        const { kept, removed } = filterNodes(parsed.nodes, payload.options);
-        keptTitles += kept.length;
-        removedTitles += removed.length;
+        const withCloneList = applyCloneList(parsed.nodes, payload.selection.cloneListPath);
+        const selected = apply1g1r(withCloneList, payload.selection);
+        const { kept, removed } = filterNodes(selected, payload.options);
+        const overrideKept = applyOverrides(kept, payload.overrides);
+        keptTitles += overrideKept.length;
+        removedTitles += removed.length + (kept.length - overrideKept.length);
         const outFile = outputPath(payload.outputFolder, file);
-        writeFilteredDat(outFile, parsed, kept);
+        writeFilteredDat(outFile, parsed, overrideKept);
         outputFiles.push(outFile);
     }
     return {

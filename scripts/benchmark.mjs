@@ -14,7 +14,13 @@ async function main() {
   const result = await runRetoolPipeline({
     inputFiles: [input],
     outputFolder: output,
-    options: { includeContains: [], excludeContains: [] },
+    options: { includes: [], excludes: [], postFilters: [] },
+    selection: {
+      enable1g1r: true,
+      regionOrder: [],
+      languageOrder: [],
+      cloneListPath: undefined,
+    },
   });
   const elapsedMs = performance.now() - start;
   console.log(
