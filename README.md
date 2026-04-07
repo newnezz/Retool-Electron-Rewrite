@@ -34,3 +34,4 @@ This project is configured for:
 - `src/`: React renderer UI
 - `docs/behavior-contract.md`: migration behavior contract
 - `docs/migration-notes.md`: migration scope and compatibility notes
+# Retool-Electron-Rewrite
